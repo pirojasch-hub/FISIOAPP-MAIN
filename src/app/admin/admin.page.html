@@ -1,0 +1,51 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Panel de Administración</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center ion-margin-bottom">
+    <h2>¡Hola, Administrador!</h2>
+    <p>Gestión de servicios de Moviflex.</p>
+  </div>
+
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-md="6">
+        <ion-card class="admin-card">
+          <ion-card-header>
+            <ion-icon name="medical-outline" color="primary" class="admin-icon"></ion-icon>
+            <ion-card-title>Servicios y Terapias</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Agrega, edita o elimina los servicios de terapia física y masajes que ofreces, junto con sus precios.
+            <ion-button expand="block" fill="outline" class="ion-margin-top" routerLink="/admin-servicios">
+              Gestionar Servicios
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" size-md="6">
+        <ion-card class="admin-card">
+          <ion-card-header>
+            <ion-icon name="calendar-outline" color="secondary" class="admin-icon"></ion-icon>
+            <ion-card-title>Citas Programadas</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Revisa la agenda de pacientes y las reservas pendientes.
+            <ion-button expand="block" fill="outline" color="secondary" class="ion-margin-top" routerLink="/admin-agenda">
+              Ver Agenda
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

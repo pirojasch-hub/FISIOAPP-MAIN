@@ -1,0 +1,37 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Mi Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+  <div class="ion-text-center ion-margin-top" style="margin-bottom: 2rem;">
+    <ion-avatar style="margin: 0 auto; width: 120px; height: 120px; border: 4px solid #3880ff;">
+      <img src="https://ionicframework.com/docs/img/demos/avatar.svg" alt="Avatar del usuario" />
+    </ion-avatar>
+    
+    <h2 class="ion-margin-top" style="font-weight: bold; color: #333;">
+      {{ nombreCompleto ? nombreCompleto : '¡Hola, paciente!' }}
+    </h2>
+    <p color="medium">{{ emailPaciente }}</p>
+  </div>
+
+  <ion-list style="border-radius: 10px; overflow: hidden; border: 1px solid #ddd;">
+    
+    <ion-item button detail="true" (click)="editarNombre()">
+      <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h3>Alias (Nombre y apellidos)</h3>
+        <p *ngIf="!nombreCompleto" style="color: #ffc409; font-weight: bold;">Toca para añadir tu nombre</p>
+        <p *ngIf="nombreCompleto" color="medium">{{ nombreCompleto }}</p>
+      </ion-label>
+    </ion-item>
+    
+    <ion-item button detail="false" (click)="cerrarSesion()" lines="none">
+      <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+      <ion-label color="danger" style="font-weight: bold;">Cerrar Sesión</ion-label>
+    </ion-item>
+  </ion-list>
+
+</ion-content>

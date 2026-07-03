@@ -1,0 +1,212 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="secondary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Panel de Control Médico</ion-title>
+  </ion-toolbar>
+
+  <ion-toolbar color="secondary">
+    <ion-segment [(ngModel)]="vistaActual" value="solicitudes">
+      <ion-segment-button value="solicitudes">
+        <ion-label>Solicitudes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="crm">
+        <ion-label>Historial / CRM</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="dashboard">
+        <ion-label>Dashboard</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div *ngIf="vistaActual === 'solicitudes'">
+    <ion-list *ngIf="citas.length > 0; else agendaVacia">
+      <ion-item *ngFor="let cita of citas" class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;">
+        <ion-icon name="time-outline" slot="start" color="secondary"></ion-icon>
+        
+        <ion-label>
+          <h2>{{ cita.aliasPaciente ? cita.aliasPaciente : cita.pacienteNombre }}</h2>
+          <p *ngIf="cita.aliasPaciente" style="font-size: 0.8rem; color: gray; margin-top: 0;">{{ cita.pacienteNombre }}</p>
+          <p color="medium">{{ cita.servicioNombre }}</p>
+          <p><strong>{{ cita.fecha }}</strong> - {{ cita.hora }}</p>
+          
+          <div class="ion-margin-top">
+            <ng-container *ngIf="cita.estado === 'pendiente'">
+              
+              <div *ngIf="cita.boucherUrl" style="margin-bottom: 15px; text-align: center; background: #f4f5f8; padding: 10px; border-radius: 8px;">
+                <p style="font-size: 0.8rem; color: gray; margin-top: 0; margin-bottom: 8px;">
+                  <ion-icon name="image-outline"></ion-icon> Captura de Pago Adjunta
+                </p>
+                <img [src]="cita.boucherUrl" style="max-height: 250px; border-radius: 8px; border: 1px solid #ccc; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+              </div>
+
+              <ion-button size="small" color="success" (click)="cambiarEstado(cita, 'confirmada')">
+                <ion-icon name="checkmark-outline" slot="start"></ion-icon> Aprobar
+              </ion-button>
+              <ion-button size="small" color="danger" fill="outline" (click)="confirmarRechazo(cita)">
+                <ion-icon name="close-outline" slot="start"></ion-icon> Rechazar
+              </ion-button>
+            </ng-container>
+
+            <ion-button *ngIf="cita.estado === 'confirmada'" size="small" color="tertiary" (click)="cambiarEstado(cita, 'realizada')">
+              <ion-icon name="flag-outline" slot="start"></ion-icon> Finalizar Cita
+            </ion-button>
+          </div>
+        </ion-label>
+
+        <div slot="end" style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+          <ion-badge *ngIf="cita.estado === 'pendiente'" color="warning">Pendiente</ion-badge>
+          <ion-badge *ngIf="cita.estado === 'confirmada'" color="success">Confirmada</ion-badge>
+          <ion-badge *ngIf="cita.estado === 'rechazada'" color="medium">Rechazada</ion-badge>
+          <ion-badge *ngIf="cita.estado === 'realizada'" color="tertiary">Realizada</ion-badge>
+
+          <ion-button *ngIf="cita.telefonoPaciente" fill="clear" color="success" style="margin: 0;" (click)="abrirWhatsApp(cita)">
+            <ion-icon name="logo-whatsapp" style="font-size: 2.2rem;"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <div *ngIf="vistaActual === 'crm'">
+    <ion-searchbar animated="true" placeholder="Buscar por nombre, correo..." (ionInput)="buscarPaciente($event)"></ion-searchbar>
+
+    <ion-list *ngIf="pacientesFiltrados.length > 0; else crmVacio">
+      <ion-item button="true" detail="true" *ngFor="let paciente of pacientesFiltrados" class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;" (click)="verExpediente(paciente)">
+        <ion-icon name="person-circle-outline" slot="start" color="secondary" style="font-size: 2rem;"></ion-icon>
+        <ion-label>
+          <h2 style="font-weight: bold;">{{ paciente.nombre }}</h2>
+          <p>{{ paciente.email }}</p>
+        </ion-label>
+        <ion-badge slot="end" color="secondary">{{ paciente.totalCitas }} Citas</ion-badge>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #crmVacio>
+      <div class="ion-text-center ion-margin-top" style="color: #888;">
+        <ion-icon name="people-outline" style="font-size: 4rem; margin-top: 2rem;"></ion-icon>
+        <h3>Sin coincidencias</h3>
+      </div>
+    </ng-template>
+
+    <ion-modal [isOpen]="modalAbierto" (didDismiss)="cerrarExpediente()">
+      <ng-template>
+        <ion-header class="ion-no-border">
+          <ion-toolbar color="primary">
+            <ion-title>Expediente Clínico</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="cerrarExpediente()" style="font-weight: bold;">Cerrar</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="ion-padding">
+          <div class="ion-text-center ion-margin-bottom" style="padding: 15px; background: #f4f5f8; border-radius: 10px;">
+            <ion-icon name="person-outline" style="font-size: 3rem;" color="primary"></ion-icon>
+            <h2 style="font-weight: bold; margin: 5px 0;">{{ pacienteSeleccionado?.nombre }}</h2>
+            <p style="margin: 0; color: #555;">{{ pacienteSeleccionado?.email }}</p>
+            <p style="margin: 3px 0 0 0;">WhatsApp: <strong>{{ pacienteSeleccionado?.telefono }}</strong></p>
+          </div>
+
+          <ion-item class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;">
+            <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+            <ion-label position="stacked">Filtrar historial por fecha:</ion-label>
+            <ion-input type="date" [(ngModel)]="filtroFechaCRM" (ionInput)="aplicarFiltroFechaCRM()"></ion-input>
+            <ion-button *ngIf="filtroFechaCRM" slot="end" fill="clear" color="danger" (click)="limpiarFiltroFecha()">
+              <ion-icon name="close-circle-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <h4 style="font-weight: bold; color: #555;">Historial de Atenciones:</h4>
+          
+          <ion-list lines="full" *ngIf="citasHistorialFiltradas.length > 0; else historialVacio">
+            <ion-item *ngFor="let h of citasHistorialFiltradas">
+              <ion-label>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="font-weight: bold;">{{ h.servicioNombre }}</h3>
+                  <ion-badge [color]="h.estado === 'realizada' ? 'tertiary' : h.estado === 'confirmada' ? 'success' : 'warning'">
+                    {{ h.estado }}
+                  </ion-badge>
+                </div>
+                <p>{{ h.fecha }} a las {{ h.hora }} — <strong>S/ {{ h.precio }}</strong></p>
+                
+                <div *ngIf="h.notas" style="margin-top: 8px; padding: 8px; background: #eef2ff; border-left: 3px solid #3880ff; border-radius: 4px;">
+                  <p style="font-style: italic; color: #333; font-size: 0.85rem;"><ion-icon name="document-text-outline"></ion-icon> {{ h.notas }}</p>
+                </div>
+              </ion-label>
+
+              <ion-button *ngIf="h.estado === 'realizada'" slot="end" size="small" fill="outline" color="primary" (click)="abrirExpedienteNota(h)">
+                <ion-icon [name]="h.notas ? 'create-outline' : 'add-outline'" slot="start"></ion-icon>
+                Nota
+              </ion-button>
+            </ion-item>
+          </ion-list>
+
+          <ng-template #historialVacio>
+            <p class="ion-text-center" style="color: #999; margin-top: 2rem;">No se encontraron citas para los filtros aplicados.</p>
+          </ng-template>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+  </div>
+
+  <div *ngIf="vistaActual === 'dashboard'">
+    <ion-item lines="none" class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;">
+      <ion-icon name="filter-outline" slot="start" color="secondary"></ion-icon>
+      <ion-label>Filtrar por tiempo:</ion-label>
+      <ion-select [(ngModel)]="filtroDashboard" (ionChange)="cambiarFiltro($event)" interface="popover">
+        <ion-select-option value="hoy">Hoy</ion-select-option>
+        <ion-select-option value="mes">Este Mes</ion-select-option>
+        <ion-select-option value="todo">Historial Completo</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-card style="background: #2dd36f; color: white;">
+      <ion-card-header>
+        <ion-card-title style="color: white; font-weight: bold; font-size: 1.2rem;">
+          <ion-icon name="cash-outline"></ion-icon> Ingresos Reales
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <h1 style="font-size: 2.5rem; font-weight: bold; margin: 0; color: white;">S/ {{ ingresosRealizados }}</h1>
+        <p style="color: #e0f7ea;">De {{ totalRealizadas }} citas finalizadas</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card style="background: #ffc409; color: white;">
+      <ion-card-header>
+        <ion-card-title style="color: white; font-weight: bold; font-size: 1.2rem;">
+          <ion-icon name="wallet-outline"></ion-icon> Dinero Proyectado
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <h1 style="font-size: 2rem; font-weight: bold; margin: 0; color: white;">S/ {{ ingresosProyectados }}</h1>
+        <p style="color: #fff9e6;">Citas confirmadas pendientes por realizar</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card style="border: 1px solid #ddd;">
+      <ion-card-header>
+        <ion-card-title style="color: #3880ff; font-weight: bold; font-size: 1.2rem;">
+          <ion-icon name="star-outline"></ion-icon> Terapia Estrella
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <h2 style="font-weight: bold; color: #333; margin: 0;">{{ servicioEstrella }}</h2>
+        <p>Servicio más solicitado finalizado</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-template #agendaVacia>
+    <div class="ion-text-center ion-margin-top" style="color: #888;">
+      <ion-icon name="calendar-clear-outline" style="font-size: 5rem; margin-top: 2rem;"></ion-icon>
+      <h3>Agenda Libre</h3>
+    </div>
+  </ng-template>
+
+</ion-content>

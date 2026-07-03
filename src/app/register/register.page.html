@@ -1,0 +1,50 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Crear Cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="header-content ion-text-center ion-margin-bottom">
+    <img src="assets/logo.jpg" alt="Logo FisioApp" class="app-logo">
+    <h1>Bienvenido a FisioApp</h1>
+    <p>La plataforma digital de MOVIFLEX.</p>
+  </div>
+
+  <ion-card class="auth-card">
+    <ion-card-content>
+      <form [formGroup]="formRegistro" (ngSubmit)="onRegistrar()">
+        <ion-item class="ion-margin-bottom" lines="full">
+          <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
+          <ion-input type="text" formControlName="nombre" label="Nombre completo" labelPlacement="floating" placeholder="Ej. Juan Pérez"></ion-input>
+        </ion-item>
+
+        <ion-item class="ion-margin-bottom" lines="full">
+          <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+          <ion-input type="email" formControlName="email" label="Correo electrónico" labelPlacement="floating" placeholder="correo@ejemplo.com"></ion-input>
+        </ion-item>
+
+        <ion-item class="ion-margin-bottom" lines="full">
+          <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          <ion-input type="password" formControlName="password" label="Contraseña" labelPlacement="floating" placeholder="Mínimo 6 caracteres"></ion-input>
+        </ion-item>
+
+        <ion-button type="submit" [disabled]="formRegistro.invalid" expand="block" shape="round" color="primary" class="ion-margin-top">
+          Registrarse
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="login-prompt ion-text-center ion-margin-top">
+    <ion-text color="medium">
+      <p>¿Ya tienes una cuenta?</p>
+    </ion-text>
+    <ion-button fill="clear" routerLink="/login">
+      Inicia Sesión aquí
+    </ion-button>
+  </div>
+</ion-content>

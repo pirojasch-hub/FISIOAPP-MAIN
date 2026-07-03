@@ -1,0 +1,8 @@
+{
+  "name": "FisioApp",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular",
+  "id": "2641df05"
+}

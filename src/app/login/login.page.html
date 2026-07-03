@@ -1,0 +1,40 @@
+<ion-content class="ion-padding">
+  <div class="header-content ion-text-center ion-margin-bottom">
+    <img src="assets/logo.jpg" alt="Logo FisioApp" class="app-logo">
+    <h1>FisioApp</h1>
+    <p>Inicia sesión para continuar</p>
+  </div>
+
+  <ion-card class="auth-card">
+    <ion-card-content>
+      <form [formGroup]="formLogin" (ngSubmit)="onLogin()">
+        <ion-item class="ion-margin-bottom" lines="full">
+          <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+          <ion-input type="email" formControlName="email" label="Correo electrónico" labelPlacement="floating" placeholder="correo@ejemplo.com"></ion-input>
+        </ion-item>
+
+        <ion-item class="ion-margin-bottom" lines="full">
+          <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          <ion-input type="password" formControlName="password" label="Contraseña" labelPlacement="floating" placeholder="Tu contraseña"></ion-input>
+        </ion-item>
+
+        <ion-button type="submit" [disabled]="formLogin.invalid" expand="block" shape="round" color="primary" class="ion-margin-top">
+          Iniciar Sesión
+        </ion-button>
+
+        <ion-button fill="clear" size="small" expand="block" color="medium" (click)="recuperarClave()" class="ion-margin-top">
+          ¿Olvidaste tu contraseña?
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="login-prompt ion-text-center ion-margin-top">
+    <ion-text color="medium">
+      <p>¿No tienes una cuenta?</p>
+    </ion-text>
+    <ion-button fill="clear" routerLink="/register">
+      Regístrate aquí
+    </ion-button>
+  </div>
+</ion-content>

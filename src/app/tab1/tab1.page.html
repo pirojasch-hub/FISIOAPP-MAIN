@@ -1,0 +1,70 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Moviflex - Terapias</ion-title>
+  </ion-toolbar>
+  
+  <ion-toolbar color="primary">
+    <ion-searchbar animated="true" placeholder="Buscar terapia o masaje..." (ionInput)="buscarServicio($event)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <ion-refresher slot="fixed" (ionRefresh)="cargarCatalogo($event)">
+    <ion-refresher-content 
+      pullingIcon="arrow-down-outline" 
+      pullingText="Desliza para actualizar" 
+      refreshingSpinner="circles" 
+      refreshingText="Buscando nuevas terapias...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-text-center ion-margin-bottom ion-margin-top">
+    <h2>Catálogo de Servicios</h2>
+    <p>Elige la terapia que necesitas y reserva tu espacio.</p>
+  </div>
+
+  <ion-grid *ngIf="serviciosFiltrados.length > 0; else sinServicios">
+    <ion-row>
+      <ion-col size="12" size-md="6" *ngFor="let servicio of serviciosFiltrados">
+        
+        <ion-card class="servicio-card" [ngStyle]="{'border': servicio.esPromocion ? '2px solid #ffc409' : 'none'}">
+          <ion-card-header>
+            
+            <ion-card-subtitle *ngIf="servicio.esPromocion" color="warning" style="font-weight: bold; letter-spacing: 1px;">
+              <ion-icon name="star"></ion-icon> ¡OFERTA ESPECIAL!
+            </ion-card-subtitle>
+            
+            <ion-card-title>{{ servicio.nombre }}</ion-card-title>
+            
+            <ion-card-subtitle *ngIf="!servicio.esPromocion" color="success" style="font-size: 1.2rem; font-weight: bold;">
+              S/ {{ servicio.precio }}
+            </ion-card-subtitle>
+
+            <ion-card-subtitle *ngIf="servicio.esPromocion" style="font-size: 1.2rem; font-weight: bold;">
+              <span style="text-decoration: line-through; color: #999; margin-right: 10px;">S/ {{ servicio.precio }}</span>
+              <span style="color: #ffc409; font-size: 1.4rem;">S/ {{ servicio.precioOferta }}</span>
+            </ion-card-subtitle>
+
+          </ion-card-header>
+          
+          <ion-card-content>
+            <p>{{ servicio.descripcion }}</p>
+            <ion-button expand="block" class="ion-margin-top" (click)="agendarCita(servicio)">
+              <ion-icon name="calendar-outline" slot="start"></ion-icon>
+              Agendar Cita
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  <ng-template #sinServicios>
+    <div class="ion-text-center ion-margin-top" style="color: #888;">
+      <ion-icon name="search-outline" style="font-size: 4rem;"></ion-icon>
+      <h3>Sin resultados</h3>
+      <p>No pudimos encontrar la terapia que buscas.</p>
+    </div>
+  </ng-template>
+<input type="file" #fileInput (change)="subirBoucherYGuardar($event)" accept="image/*" style="display: none;" />
+</ion-content>

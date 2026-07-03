@@ -1,0 +1,49 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Mis Citas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <ion-refresher slot="fixed" (ionRefresh)="cargarMisCitas($event)">
+    <ion-refresher-content pullingIcon="arrow-down-outline" refreshingSpinner="circles"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-text-center ion-margin-bottom">
+    <h2>Historial de Reservas</h2>
+    <p>Revisa el estado de tus terapias y masajes.</p>
+  </div>
+
+  <ion-list *ngIf="misCitas.length > 0; else sinCitas">
+    <ion-item *ngFor="let cita of misCitas" class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;">
+      <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+      
+      <ion-label>
+        <h2>{{ cita.servicioNombre }}</h2>
+        <p><strong>{{ cita.fecha }}</strong> - {{ cita.hora }}</p>
+        <p color="medium">Precio: S/ {{ cita.precio }}</p>
+
+        <!-- ✅ NUEVO: Solo puede reprogramar si está Pendiente o Confirmada -->
+        <ion-button *ngIf="cita.estado === 'pendiente' || cita.estado === 'confirmada'" fill="outline" size="small" color="primary" class="ion-margin-top" (click)="reprogramarCita(cita)">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon> Reprogramar
+        </ion-button>
+      </ion-label>
+
+      <!-- Badges actualizados -->
+      <ion-badge *ngIf="cita.estado === 'pendiente'" color="warning" slot="end">Pendiente</ion-badge>
+      <ion-badge *ngIf="cita.estado === 'confirmada'" color="success" slot="end">Confirmada</ion-badge>
+      <ion-badge *ngIf="cita.estado === 'rechazada'" color="medium" slot="end">Rechazada</ion-badge>
+      <ion-badge *ngIf="cita.estado === 'realizada'" color="tertiary" slot="end">Realizada</ion-badge>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #sinCitas>
+    <div class="ion-text-center ion-margin-top" style="color: #888;">
+      <ion-icon name="document-text-outline" style="font-size: 5rem; margin-top: 2rem;"></ion-icon>
+      <h3>Sin reservas</h3>
+      <p>Aún no tienes citas programadas. ¡Ve al catálogo para agendar tu primera terapia!</p>
+    </div>
+  </ng-template>
+
+</ion-content>

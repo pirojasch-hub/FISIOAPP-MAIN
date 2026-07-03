@@ -1,0 +1,54 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="secondary">
+    <ion-buttons slot="start">
+      <!-- Botón para regresar al menú de administrador -->
+      <ion-back-button defaultHref="/admin"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestor de Terapias</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+  <div class="ion-text-center ion-margin-bottom">
+    <p>Administra los servicios que ofreces a tus pacientes.</p>
+    <!-- Botón maestro para añadir nuevos servicios -->
+    <ion-button expand="block" color="success" (click)="agregarServicio()">
+      <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+      Nueva Terapia
+    </ion-button>
+  </div>
+
+  <!-- Lista de Terapias -->
+  <ion-list *ngIf="servicios.length > 0; else sinServicios">
+    <ion-item *ngFor="let servicio of servicios" class="ion-margin-bottom" style="border: 1px solid #ddd; border-radius: 8px;">
+      <ion-icon name="fitness-outline" slot="start" color="secondary"></ion-icon>
+      
+      <ion-label>
+        <h2 style="font-weight: bold;">{{ servicio.nombre }}</h2>
+        <p color="success" style="font-weight: bold;">S/ {{ servicio.precio }}</p>
+        <p class="ion-text-wrap" style="font-size: 0.9em; color: gray;">{{ servicio.descripcion }}</p>
+      </ion-label>
+
+      <!-- Botones de Acción: Editar y Eliminar -->
+      <ion-buttons slot="end" style="display: flex; flex-direction: column; gap: 5px;">
+        <ion-button color="primary" fill="clear" (click)="editarServicio(servicio)">
+          <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button color="danger" fill="clear" (click)="eliminarServicio(servicio)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-item>
+  </ion-list>
+
+  <!-- Mensaje si no hay terapias en la base de datos -->
+  <ng-template #sinServicios>
+    <div class="ion-text-center ion-margin-top" style="color: #888;">
+      <ion-icon name="medical-outline" style="font-size: 5rem; margin-top: 2rem;"></ion-icon>
+      <h3>Catálogo Vacío</h3>
+      <p>Aún no has registrado ninguna terapia en el sistema.</p>
+    </div>
+  </ng-template>
+
+</ion-content>
